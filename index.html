@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8eaf1">
+<title>История — ЕГЭ 2027</title>
+<style>
+:root{--pink:#f7eaf1;--pink2:#f2dce8;--plum:#76566d;--muted:#8d7888;--green:#dceee2;--greenink:#4f9870;--blue:#e1ebf8;--blueink:#7895bb;--yellow:#f7efd8;--yellowink:#b59a58;--white:#fff;--line:#f0e5ec;--shadow:0 12px 35px #76566d12}
+*{box-sizing:border-box}body{margin:0;background:#fffdfd;color:#29252a;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer;border:0} .shell{max-width:1120px;margin:18px auto;padding:0 18px}
+.hero{background:var(--pink);border-radius:34px;padding:34px 36px 30px;position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:44px}.brand{font-size:clamp(34px,6vw,66px);font-weight:750;letter-spacing:-.055em;color:#87667e}
+.pill{background:var(--green);color:var(--greenink);padding:10px 20px;border-radius:99px;font-size:clamp(16px,2.4vw,25px);font-weight:650;white-space:nowrap}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.18;letter-spacing:-.04em;color:#75566d;margin:0 0 22px;max-width:950px}
+.lead{font-size:clamp(18px,3vw,30px);color:#927d8c;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tile{background:#fff;border-radius:30px;padding:25px;min-height:180px;text-align:left;box-shadow:0 4px 18px #785a6b08;transition:.2s;display:flex;flex-direction:column;align-items:flex-start}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.tile .ico{font-size:39px;margin-bottom:22px}.tile b{font-size:clamp(23px,3vw,34px);margin-bottom:8px}.tile span:last-child{font-size:clamp(16px,2.2vw,24px);line-height:1.4;color:#927f8d}
+.tile:nth-child(1) .ico{color:#a27e9a}.tile:nth-child(2) .ico{color:#82a991}.tile:nth-child(3) .ico{color:#829cbe}.tile:nth-child(4) .ico{color:#c3a967}
+.tagline{font-size:21px;color:#927d8c;margin:28px 0 0}
+.panel{background:#fff;border-radius:30px;padding:28px;margin-top:18px;box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h2{font-size:clamp(25px,4vw,36px);color:#76566d;margin:0;letter-spacing:-.03em}
+h3{margin:0 0 10px;font-size:22px;color:#493b46}
+.sub{color:var(--muted);font-size:16px;line-height:1.55}
+.smallbtn,.back{background:#f7edf2;color:#805f75;border-radius:999px;padding:10px 16px;font-weight:650}
+.back{margin:0 0 18px}.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.mini{border:1px solid var(--line);border-radius:22px;padding:18px;background:#fff;text-align:left;min-height:112px}
+.mini strong{display:block;font-size:18px;margin-bottom:7px}.mini span{color:var(--muted);line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.chip{padding:10px 15px;border-radius:99px;background:#f8eff4;color:#795d70}
+.chip.active{background:#dceee2;color:#4f9870}
+.question{font-size:20px;line-height:1.5;margin:18px 0}
+.answer{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;margin:9px 0;color:#3d3540}
+.answer:hover{background:#fbf4f8}.answer.correct{border-color:#85b998;background:#eff8f1}.answer.wrong{border-color:#d89ba8;background:#fff1f3}
+.feedback{padding:15px;border-radius:16px;background:#f7f0f4;color:#705b6b;margin-top:15px;line-height:1.5}
+.progress{height:9px;background:#f1e8ed;border-radius:99px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#a6cbb2;width:0;transition:.2s}
+.note{background:#fbf7f9;border-left:4px solid #c9a9bf;padding:16px 18px;border-radius:12px;line-height:1.6;margin:14px 0}
+.footer{text-align:center;color:#a18d9b;padding:24px;font-size:14px}
+@media(max-width:620px){.shell{padding:0 10px;margin:10px auto}.hero{padding:24px 18px;border-radius:27px}.top{margin-bottom:35px}.grid{gap:12px}.tile{padding:18px;min-height:165px;border-radius:23px}.tile .ico{font-size:32px;margin-bottom:18px}.panel{padding:20px;border-radius:24px}.tagline{font-size:16px}}
+</style></head>
+<body><main class="shell">
+<section class="hero" id="home">
+ <div class="top"><div class="brand">ИСТОРИЯ</div><div class="pill">ЕГЭ · 2027</div></div>
+ <h1>Твоя история успеха начинается здесь ♡</h1>
+ <p class="lead">Изучай. Запоминай. Практикуйся. Сдавай.</p>
+ <div class="grid">
+  <button class="tile" onclick="openSection('theory')"><span class="ico">♧</span><b>Теория</b><span>Вся история по периодам</span></button>
+  <button class="tile" onclick="openSection('practice')"><span class="ico">✿</span><b>Тренажёры</b><span>Практика по типам заданий</span></button>
+  <button class="tile" onclick="openSection('dates')"><span class="ico">▦</span><b>Даты</b><span>Запоминание и проверка</span></button>
+  <button class="tile" onclick="openSection('tests')"><span class="ico">♧</span><b>Пробники</b><span>Полноценные тематические варианты</span></button>
+ </div>
+ <p class="tagline">Нежная пастельная эстетика · Учись в своём темпе</p>
+</section>
+<section class="panel hidden" id="content">
+ <button class="back" onclick="goHome()">← На главную</button>
+ <div id="view"></div>
+</section>
+<div class="footer">История в деталях · Учебный проект для подготовки к ЕГЭ</div>
+</main>
+<script>
+const view=document.getElementById('view'), content=document.getElementById('content'), home=document.getElementById('home');
+function goHome(){content.classList.add('hidden');home.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function openSection(s){home.classList.add('hidden');content.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});({theory,practice,dates,tests}[s])()}
+function header(title,desc){return `<div class="section-head"><div><h2>${title}</h2><div class="sub">${desc}</div></div></div>`}
+function theory(){view.innerHTML=header('Теория','Выбирай эпоху или конкретного правителя и повторяй материал')+`<div class="cards">
+${['Древняя Русь','Раздробленность и объединение','Иван III и Иван IV','Смутное время','Первые Романовы','Пётр I','Эпоха дворцовых переворотов','Екатерина II','Павел I','Александр I','Николай I','Александр II','Александр III','Николай II','Революции 1917 года','СССР','Российская Федерация'].map((x,i)=>`<button class="mini" onclick="showTheory(${i})"><strong>${x}</strong><span>Внутренняя политика · Внешняя политика · Культура</span></button>`).join('')}</div>`}
+const rulers=[
+['Древняя Русь','Формирование Древнерусского государства связано с объединением восточнославянских земель и развитием торговых путей. Важные сюжеты: деятельность первых князей, принятие христианства, развитие законодательства и культуры.','Олег — объединение Новгорода и Киева (традиционная дата 882 г.); Владимир Святославич — Крещение Руси (988 г.); Ярослав Мудрый — «Русская Правда».'],
+['Раздробленность и объединение','Период политической раздробленности характеризовался усилением отдельных княжеств, развитием местных центров и изменением политических связей.','Андрей Боголюбский — усиление Владимиро-Суздальской земли; Александр Невский — победы на Неве и Чудском озере.'],
+['Иван III и Иван IV','При Иване III завершалось объединение русских земель вокруг Москвы и укреплялась великокняжеская власть. При Иване IV оформилось царство и проводились масштабные преобразования.','Иван III — стояние на Угре (1480); Иван IV — венчание на царство (1547), начало опричнины (1565).'],
+['Смутное время','Кризис конца XVI — начала XVII века включал династический, социально-экономический и политический кризисы, иностранную интервенцию и борьбу за восстановление государственности.','Ключевые сюжеты: избрание Бориса Годунова, Лжедмитрии, народные ополчения, освобождение Москвы в 1612 году.'],
+['Первые Романовы','В XVII веке восстанавливалось государство после Смуты, укреплялась центральная власть, развивались мануфактуры и менялась социальная структура.','Михаил Фёдорович — начало династии; Алексей Михайлович — Соборное уложение 1649 года и церковный раскол.'],
+['Пётр I','Пётр I проводил масштабные преобразования государственного управления, армии, флота, экономики и культуры. Внешняя политика была направлена на выход к Балтийскому морю и укрепление международного положения России.','Внутренняя политика: Сенат (1711), коллегии, губернская реформа, Табель о рангах (1722). Внешняя политика: Северная война (1700–1721), основание Санкт-Петербурга (1703), провозглашение империи (1721). Культура: развитие светского образования, Академия наук (1724).'],
+['Эпоха дворцовых переворотов','После смерти Петра I престол неоднократно переходил в результате борьбы придворных группировок и вмешательства гвардии. Важную роль играли фавориты и Верховный тайный совет.','Основные правители: Екатерина I, Пётр II, Анна Иоанновна, Иван VI, Елизавета Петровна, Пётр III.']
+];
+function showTheory(i){let r=rulers[i]||[document.querySelectorAll('.mini')[i].innerText,'Материал по этому периоду будет расширен в следующих обновлениях проекта. Здесь будут представлены внутренняя и внешняя политика, культура, общественные движения, реформы, события и исторические личности.','Раздел находится в разработке.'];view.innerHTML=`<button class="back" onclick="theory()">← К периодам</button>${header(r[0],'Краткий конспект для повторения')}<div class="note">${r[1]}</div><h3>Главные события и личности</h3><p class="sub">${r[2]}</p><h3 style="margin-top:24px">Проверка знаний · 5 вопросов</h3><button class="smallbtn" onclick="startQuiz('theory')">Начать мини-тест</button>`}
+function practice(){view.innerHTML=header('Тренажёры','Выбирай, что хочешь отработать сегодня')+`<div class="cards">${[['Даты','События и хронология'],['Исторические карты','Определение событий и территорий'],['Культура','Архитектура, живопись, литература'],['Исторические личности','Деятели и их деятельность'],['Исторические источники','Работа с текстами'],['Задания первой части','Короткие ответы'],['Задания второй части','Развёрнутые исторические ответы']].map((x,i)=>`<button class="mini" onclick="startQuiz('${i===0?'dates':'practice'}')"><strong>${x[0]}</strong><span>${x[1]}</span></button>`).join('')}</div>`}
+function dates(){view.innerHTML=header('Даты','Повторяй важнейшие даты и проверяй себя')+`<div class="note"><b>Карточка для запоминания</b><p id="dateText" class="question">Когда произошло Крещение Руси?</p><p id="dateAnswer" class="sub hidden">988 год</p><button class="smallbtn" onclick="document.getElementById('dateAnswer').classList.toggle('hidden')">Показать ответ</button> <button class="smallbtn" onclick="nextDate()">Следующая дата</button></div><button class="smallbtn" onclick="startQuiz('dates')">Перейти к тесту по датам</button>`}
+let dateIndex=0;const dateCards=[['Когда произошло Крещение Руси?','988 год'],['Когда произошло стояние на реке Угре?','1480 год'],['Когда Иван IV венчался на царство?','1547 год'],['Когда было принято Соборное уложение?','1649 год'],['Когда началась Северная война?','1700 год'],['Когда был заключён Ништадтский мир?','1721 год']];
+function nextDate(){dateIndex=(dateIndex+1)%dateCards.length;document.getElementById('dateText').textContent=dateCards[dateIndex][0];document.getElementById('dateAnswer').textContent=dateCards[dateIndex][1];document.getElementById('dateAnswer').classList.add('hidden')}
+function tests(){view.innerHTML=header('Тематические пробники','Выбирай исторический период для комплексной тренировки')+`<div class="cards">${['Древняя Русь и Рюриковичи','Смутное время','Первые Романовы','Пётр I','Дворцовые перевороты','Екатерина II','Российская империя XIX века','Революции начала XX века','СССР','История России: смешанный вариант'].map(x=>`<button class="mini" onclick="startQuiz('mock')"><strong>${x}</strong><span>Тематический вариант · демонстрационный режим</span></button>`).join('')}</div>`}
+const qs={
+theory:[['Какой орган был учреждён Петром I в 1711 году?',['Сенат','Государственная дума','Земский собор','Верховный тайный совет'],0,'Сенат был учреждён в 1711 году как высший орган государственного управления.'],['Какой мир завершил Северную войну?',['Парижский','Ништадтский','Кючук-Кайнарджийский','Ясский'],1,'Ништадтский мир был заключён в 1721 году и завершил Северную войну.']],
+dates:[['В каком году произошло Крещение Руси?',['882','988','1019','1097'],1,'Традиционная дата Крещения Руси — 988 год.'],['В каком году началась Северная война?',['1700','1703','1711','1721'],0,'Северная война началась в 1700 году.']],
+practice:[['Кто из перечисленных правителей провёл губернскую реформу 1775 года?',['Пётр I','Екатерина II','Александр I','Николай I'],1,'Губернская реформа была проведена при Екатерине II в 1775 году.']],
+mock:[['Какое событие произошло раньше?',['Основание Санкт-Петербурга','Полтавская битва','Прутский поход','Учреждение Сената'],0,'Санкт-Петербург был основан в 1703 году; остальные события относятся к более поздним годам.']]
+};
+let quiz=[],qi=0,score=0,locked=false;
+function startQuiz(type){quiz=qs[type]||qs.practice;qi=0;score=0;renderQ()}
+function renderQ(){locked=false;let q=quiz[qi%quiz.length];view.innerHTML=header('Тренировка','Демонстрационный набор вопросов')+`<div class="sub">Вопрос ${qi+1} из ${quiz.length}</div><div class="progress"><i style="width:${(qi/quiz.length)*100}%"></i></div><div class="question">${q[0]}</div>${q[1].map((a,i)=>`<button class="answer" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join('')}<div id="fb"></div>`}
+function checkAnswer(n){if(locked)return;locked=true;let q=quiz[qi%quiz.length];let buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,i)=>{if(i===q[2])b.classList.add('correct');else if(i===n)b.classList.add('wrong');b.disabled=true});if(n===q[2])score++;document.getElementById('fb').innerHTML=`<div class="feedback"><b>${n===q[2]?'Верно!':'Пока неверно.'}</b><br>${q[3]}<br><br><button class="smallbtn" onclick="nextQ()">${qi+1===quiz.length?'Результат':'Следующий вопрос'}</button></div>`}
+function nextQ(){qi++;if(qi>=quiz.length){view.innerHTML=header('Результат','Тренировка завершена')+`<div class="question">Правильных ответов: ${score} из ${quiz.length}</div><div class="note">${score===quiz.length?'Отличная работа!': 'Повтори объяснения и попробуй ещё раз.'}</div><button class="smallbtn" onclick="goHome()">На главную</button>`}else renderQ()}
+</script></body></html>
