@@ -293,34 +293,43 @@ function setExamAnswer(i,v){examAnswers[i]=v;renderFullExam()}
 function setExamText(i,v){examAnswers[i]=v}
 function toggleExamMulti(i,n,on){let a=Array.isArray(examAnswers[i])?examAnswers[i].slice():[];if(on&&!a.includes(String(n)))a.push(String(n));if(!on)a=a.filter(x=>x!==String(n));examAnswers[i]=a;renderFullExam()}
 function goExamQuestion(i){if(i<0||i>21)return;examIndex=i;renderFullExam()}
+
 function finishFullExam(){
- if(!confirm('Завершить вариант? После этого ответы нельзя будет изменить.'))return;
- let auto=0,details='',manualMax=0;
- examItems.forEach((q,i)=>{
-  const ans=examAnswers[i]??'';
-  if(i<12){
-   let got=0,ok=false;
-   if(q.kind==='choice')ok=String(ans)===String(q.answer);
-   else if(q.kind==='short')ok=q.answer.some(x=>String(ans).trim().toLowerCase()===x.toLowerCase());
-   else if(q.kind==='order')ok=String(ans).replace(/\s/g,'').toUpperCase()===q.answer;
-   else if(q.kind==='multi'){const aa=(Array.isArray(ans)?ans:[]).slice().sort().join(','),bb=q.answer.slice().sort().join(',');ok=aa===bb}
-   got=ok?q.points:0;auto+=got;
-   details+='<div class="date-row"><span>№'+(i+1)+' · '+(ok?'верно':'неверно')+'</span><b>'+got+'/'+q.points+'</b></div><div class="sub">'+q.ex+'</div>';
-  }else{
-   manualMax+=q.points;
-   const safe=String(ans||'Ответ не дан').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-   details+='<div class="date-row"><span>№'+(i+1)+' · развёрнутый ответ</span><b>до '+q.points+'</b></div><div class="sub">'+safe+'</div><div class="note"><b>Эталон:</b> '+q.example+'<br><b>Критерии:</b><ul>'+q.rubric.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
-  }
+ if(!confirm('Завершить вариант и перейти к самопроверке развёрнутых ответов?'))return;
+ let auto=0,details='';
+ examItems.slice(0,12).forEach((q,i)=>{
+  const ans=examAnswers[i]??'';let ok=false;
+  if(q.kind==='choice')ok=String(ans)===String(q.answer);
+  else if(q.kind==='short')ok=q.answer.some(x=>String(ans).trim().toLowerCase()===x.toLowerCase());
+  else if(q.kind==='order')ok=String(ans).replace(/\s/g,'').toUpperCase()===q.answer;
+  else if(q.kind==='multi'){const aa=(Array.isArray(ans)?ans:[]).slice().sort().join(','),bb=q.answer.slice().sort().join(',');ok=aa===bb}
+  const got=ok?q.points:0;auto+=got;
+  details+='<div class="date-row"><span>№'+(i+1)+' · '+(ok?'верно':'неверно')+'</span><b>'+got+'/'+q.points+'</b></div><div class="sub">'+q.ex+'</div>';
  });
- const allMax=43;
- historyResults.unshift({title:'Пробник · '+examPeriod+' · вариант '+examVariant,score:auto,total:allMax,date:new Date().toLocaleDateString('ru-RU'),manualMax:manualMax,kind:'mock'});
+ let grading='<h3>Самопроверка части 2</h3><div class="note">Развёрнутые ответы в реальном ЕГЭ проверяют эксперты. Здесь ты сверяешь свой ответ с эталоном и критериями и самостоятельно выставляешь баллы. Это честнее, чем автоматическая оценка по случайным ключевым словам.</div>';
+ examItems.slice(12).forEach((q,j)=>{
+  const i=j+12,ans=String(examAnswers[i]||'Ответ не дан').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  grading+='<article class="person"><div><b>Задание '+(i+1)+' · максимум '+q.points+' балла</b><p>'+q.q+'</p><p><b>Твой ответ:</b><br>'+ans+'</p><p><b>Эталон для самопроверки:</b><br>'+q.example+'</p><ul>'+q.rubric.map(x=>'<li>'+x+'</li>').join('')+'</ul><label>Сколько баллов ты себе ставишь? <select class="search self-score" data-task="'+i+'" data-max="'+q.points+'">'+Array.from({length:q.points+1},(_,n)=>'<option value="'+n+'">'+n+'</option>').join('')+'</select></label></div></article>';
+ });
+ view.innerHTML=header('Проверка пробника','Часть 1 проверена автоматически · часть 2 оценивается по критериям')+
+ '<div class="question"><b>'+auto+' / 20</b> — результат первой части.</div>'+
+ '<div class="progress"><i style="width:'+(auto/43*100)+'%"></i></div><h3>Разбор части 1</h3>'+details+grading+
+ '<div class="note"><b>Важно:</b> выставляй баллы только за те элементы, которые действительно есть в твоём ответе. Максимум за часть 2 — 23 балла.</div>'+
+ '<button class="btn" onclick="confirmExamScore('+auto+')">Подтвердить оценку и сохранить результат</button> <button class="btn" onclick="tests()">Выйти без сохранения</button>';
+}
+function confirmExamScore(auto){
+ let manual=0;document.querySelectorAll('.self-score').forEach(el=>{manual+=Math.max(0,Math.min(Number(el.dataset.max),Number(el.value)||0))});
+ const total=auto+manual;
+ historyResults.unshift({title:'Пробник · '+examPeriod+' · вариант '+examVariant,score:total,total:43,autoScore:auto,manualScore:manual,date:new Date().toLocaleDateString('ru-RU'),kind:'mock'});
  historyResults=historyResults.slice(0,100);try{localStorage.setItem('historyEgeResults',JSON.stringify(historyResults))}catch(e){}
  view.innerHTML=header('Результат пробника','Вариант '+examVariant+' завершён')+
- '<div class="question"><b>'+auto+' / 20</b> баллов за часть 1 автоматически.</div>'+
- '<div class="note">Часть 2: до '+manualMax+' баллов. Сверь свои ответы с эталонами и критериями выше. Итоговый первичный балл складывается из части 1 (20) и части 2 (23), максимум — 43. Развёрнутые ответы не оценены автоматически, чтобы не выдавать недостоверные баллы за экспертную проверку.</div>'+
- '<div class="progress"><i style="width:'+(auto/43*100)+'%"></i></div><h3>Разбор всех 22 заданий</h3>'+details+
- '<button class="btn" onclick="tests()">К выбору периода</button> <button class="btn" onclick="startFullExam('+((examVariant%10)+1)+')">Следующий вариант</button>';
+ '<div class="question"><b>'+total+' / 43</b> первичных баллов</div>'+
+ '<div class="grid"><div class="tile"><b>'+auto+' / 20</b><span>Часть 1 · автоматическая проверка</span></div><div class="tile"><b>'+manual+' / 23</b><span>Часть 2 · твоя оценка по критериям</span></div></div>'+
+ '<div class="note">Часть 1 проверена сайтом. Баллы за часть 2 выставлены тобой при самопроверке по опубликованным критериям; это не заменяет экспертную проверку ЕГЭ.</div>'+
+ '<div class="progress"><i style="width:'+(total/43*100)+'%"></i></div>'+
+ '<button class="btn" onclick="progress()">Мой личный рейтинг</button> <button class="btn" onclick="tests()">К пробникам</button> <button class="btn" onclick="startFullExam('+((examVariant%10)+1)+')">Следующий вариант</button>';
 }
+
 const mockGroups=[['Древняя Русь','Раздробленность'],['Объединение Руси','XVI век'],['Смутное время','XVII век'],['Пётр I','Екатерина II'],['XIX век'],['Начало XX века'],['Революции','Гражданская война'],['СССР','Великая Отечественная война'],['СССР','Россия'],[]];
 function startPractice(topic){let pool=topic==='Все темы'?questions:questions.filter(q=>q[4]===topic);if(!pool.length)pool=questions;beginQuiz(pool,topic,pool.length)}
 function startMock(i){let pool=mockGroups[i].length?questions.filter(q=>mockGroups[i].some(t=>q[4].includes(t))):questions;beginQuiz(pool,'Тематический вариант',pool.length)}
