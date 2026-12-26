@@ -116,12 +116,89 @@ const questions=[
 ['В каком году была принята Конституция Российской Федерации?',['1991','1992','1993','1995'],2,'Конституция РФ принята на всенародном голосовании 12 декабря 1993 года.','Россия']
 ];
 function practice(){view.innerHTML=header('Тренажёры','Выбирай тему — вопросы перемешиваются из общей базы.')+'<div class="cards">'+['Древняя Русь','Раздробленность','Объединение Руси','XVI век','Смутное время','XVII век','Пётр I','Екатерина II','XIX век','Начало XX века','Революции','СССР','Все темы'].map(t=>'<button class="mini" onclick="startPractice(\''+t+'\')"><strong>'+t+'</strong><span>Проверить знания по теме</span></button>').join('')+'</div>'}
-function tests(){view.innerHTML=header('Пробники ЕГЭ 2027','Официальные материалы ФИПИ и экзаменационная структура.')+
-'<div class="official"><b>Официальная демоверсия ФИПИ — полный вариант ЕГЭ 2027</b><p>Это опубликованный ФИПИ демонстрационный вариант. Он показывает актуальные формулировки, состав заданий и критерии оценивания.</p><p><a href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/is_11_2027.zip" target="_blank" rel="noopener">Открыть архив ФИПИ: демоверсия, кодификатор и спецификация (ZIP) ↗</a></p></div>'+
-'<div class="official"><b>Открытый банк заданий ФИПИ</b><p>Официальный банк заданий для самостоятельной практики.</p><p><a href="https://fipi.ru/materials" target="_blank" rel="noopener">Перейти к материалам ФИПИ ↗</a></p></div>'+
-'<h3>Формат ЕГЭ-2027</h3><div class="note">В варианте <b>22 задания</b>, максимум — <b>43 первичных балла</b>, время — <b>3 часа 30 минут</b>. На позицию 15 добавлена работа с источником по всеобщей истории. В задании 22 нужно привести два аргумента по истории России.</div>'+
-'<div class="note">Важно: ФИПИ публикует одну официальную демоверсию, спецификацию, кодификатор и открытый банк, а не десятки готовых официальных пробников. Дополнительные полные варианты на сайте можно создавать по структуре КИМ-2027, но они должны быть честно обозначены как авторские тренировочные.</div>'+
-'<h3>Текущая авторская практика</h3><div class="cards">'+['Древняя Русь и раздробленность','Московское государство','Россия XVI–XVII веков','Пётр I и XVIII век','Россия в XIX веке','Россия в начале XX века','Революция и Гражданская война','СССР: 1920–1945','СССР: 1945–1991','Смешанная история России'].map((t,i)=>'<button class="mini" onclick="startMock('+i+')"><strong>'+t+'</strong><span>Короткий тематический тренажёр — не полный пробник</span></button>').join('')+'</div>'}
+
+function tests(){
+ view.innerHTML=header('Пробники ЕГЭ 2027','Полные тренировочные варианты прямо на этом сайте.')+
+ '<div class="note"><b>22 задания · две части · 210 минут</b><br>Выбирай экзаменационный период, открывай вариант и отвечай здесь. Никаких переходов на сторонние сайты.</div>'+
+ '<h3>Выбери период</h3><div class="cards">'+
+ ['Досрочный период','Основной период','Дополнительный период'].map(p=>'<button class="mini" onclick="chooseExamPeriod(\''+p+'\')"><strong>'+p+'</strong><span>Тренировочные варианты</span></button>').join('')+
+ '</div><div id="examVariants"></div>';
+}
+let examPeriod='',examAnswers={},examIndex=0,examVariant=1,examItems=[];
+const examBank=[
+{"type":"choice","q":"Кто из князей объединил Киев и Новгород в 882 году?","a":["Рюрик","Олег","Игорь","Святослав"],"key":1,"ex":"Олег объединил Киев и Новгород в 882 году.","part":1,"points":1},
+{"type":"choice","q":"В каком году произошло Крещение Руси?","a":["862","882","988","1019"],"key":2,"ex":"Крещение Руси традиционно датируется 988 годом.","part":1,"points":1},
+{"type":"choice","q":"Какое событие произошло в 1242 году?","a":["Невская битва","Ледовое побоище","Куликовская битва","Стояние на Угре"],"key":1,"ex":"Ледовое побоище произошло в 1242 году.","part":1,"points":1},
+{"type":"choice","q":"Кто возглавил русское войско в Куликовской битве?","a":["Иван III","Дмитрий Донской","Александр Невский","Василий II"],"key":1,"ex":"Войско возглавил Дмитрий Донской.","part":1,"points":1},
+{"type":"choice","q":"С каким событием связан 1480 год?","a":["Куликовская битва","Стояние на Угре","Любечский съезд","Взятие Казани"],"key":1,"ex":"Стояние на Угре.","part":1,"points":1},
+{"type":"choice","q":"Какой документ был принят при Иване III в 1497 году?","a":["Судебник","Соборное уложение","Русская Правда","Стоглав"],"key":0,"ex":"Судебник 1497 года.","part":1,"points":1},
+{"type":"choice","q":"В каком году Иван IV венчался на царство?","a":["1497","1547","1565","1584"],"key":1,"ex":"1547 год.","part":1,"points":1},
+{"type":"choice","q":"Какое ханство было присоединено в 1552 году?","a":["Астраханское","Казанское","Крымское","Сибирское"],"key":1,"ex":"Казанское ханство.","part":1,"points":1},
+{"type":"choice","q":"Кто был избран царём в 1613 году?","a":["Борис Годунов","Василий Шуйский","Михаил Романов","Алексей Михайлович"],"key":2,"ex":"Михаил Фёдорович Романов.","part":1,"points":1},
+{"type":"choice","q":"Какой документ был принят в 1649 году?","a":["Судебник 1550 года","Соборное уложение","Табель о рангах","Жалованная грамота"],"key":1,"ex":"Соборное уложение.","part":1,"points":1},
+{"type":"choice","q":"Какое событие произошло раньше остальных?","a":["Полтавская битва","Основание Санкт-Петербурга","Учреждение Сената","Ништадтский мир"],"key":1,"ex":"Санкт-Петербург основан в 1703 году.","part":1,"points":1},
+{"type":"choice","q":"Какой мир завершил Северную войну?","a":["Прутский","Ништадтский","Кючук-Кайнарджийский","Ясский"],"key":1,"ex":"Ништадтский мир 1721 года.","part":1,"points":1},
+{"type":"short","q":"Укажите год Любечского съезда князей.","a":["1097"],"key":"Любечский съезд состоялся в 1097 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год Ледового побоища.","a":["1242"],"key":"Ледовое побоище произошло в 1242 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год Куликовской битвы.","a":["1380"],"key":"Куликовская битва состоялась в 1380 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год принятия Судебника Ивана III.","a":["1497"],"key":"Судебник принят в 1497 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год учреждения Сената Петром I.","a":["1711"],"key":"Сенат учреждён в 1711 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год начала Отечественной войны 1812 года.","a":["1812"],"key":"Война началась в 1812 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год отмены крепостного права.","a":["1861"],"key":"Манифест издан в 1861 году.","part":2,"points":2},
+{"type":"short","q":"Укажите год начала Первой российской революции.","a":["1905"],"key":"Революция началась в 1905 году.","part":2,"points":2}
+];
+const writtenPrompts=[
+{q:'Назовите одну причину и одно последствие реформ Петра I в военной сфере.',points:5,rubric:'Оцени по критериям: причина должна быть исторически корректной; последствие — конкретным (регулярная армия, флот, рекрутская повинность и др.).'},
+{q:'Приведите два аргумента о значении победы СССР в Великой Отечественной войне, опираясь на конкретные исторические факты.',points:10,rubric:'Проверь наличие тезиса, двух конкретных исторических фактов и объяснения связи каждого факта с тезисом. Для окончательной оценки используй официальные критерии конкретного варианта.'}
+];
+function chooseExamPeriod(p){
+ examPeriod=p;
+ document.getElementById('examVariants').innerHTML='<h3>'+p+'</h3><div class="note">Можно проходить варианты повторно. Количество попыток не ограничено.</div><div class="cards">'+Array.from({length:10},(_,i)=>'<button class="mini" onclick="startFullExam('+(i+1)+')"><strong>Вариант '+(i+1)+'</strong><span>22 задания · часть 1 и часть 2</span></button>').join('')+'</div>';
+}
+function startFullExam(n){
+ examVariant=n;examIndex=0;examAnswers={};
+ const shift=(n-1)%examBank.length;
+ examItems=examBank.slice(shift).concat(examBank.slice(0,shift)).slice(0,20).map(x=>({...x,options:x.type==='choice'?x.a.map((v,i)=>({v,i})).sort(()=>Math.random()-.5):null}));
+ writtenPrompts.forEach(x=>examItems.push({...x,type:'written',part:2}));
+ renderFullExam();
+}
+function renderFullExam(){
+ const q=examItems[examIndex],val=examAnswers[examIndex]??'';
+ const controls=q.type==='choice'?q.options.map(x=>'<button class="answer" onclick="setExamAnswer('+examIndex+','+x.i+')">'+x.v+'</button>').join(''):'<textarea class="search" rows="'+(q.type==='written'?7:2)+'" placeholder="Впиши ответ…" oninput="setExamText('+examIndex+',this.value)">'+String(val).replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</textarea>';
+ view.innerHTML=header('Пробник · '+examPeriod,'Вариант '+examVariant+' · 22 задания')+
+ '<div class="sub">Задание '+(examIndex+1)+' из 22 · '+(q.part===1?'Часть 1':'Часть 2')+' · '+q.points+' '+(q.points===1?'балл':'балла')+'</div>'+
+ '<div class="progress"><i style="width:'+((examIndex+1)/22*100)+'%"></i></div>'+
+ '<div class="chips">'+examItems.map((x,i)=>'<button class="chip '+(i===examIndex?'active':'')+'" onclick="goExamQuestion('+i+')">'+(i+1)+(examAnswers[i]!==undefined?' ✓':'')+'</button>').join('')+'</div>'+
+ '<div class="question">'+q.q+'</div>'+controls+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn" '+(examIndex===0?'disabled':'')+' onclick="goExamQuestion('+(examIndex-1)+')">← Назад</button><button class="btn" '+(examIndex===21?'disabled':'')+' onclick="goExamQuestion('+(examIndex+1)+')">Далее →</button><button class="btn" onclick="finishFullExam()">Завершить пробник</button></div>'+
+ '<div class="sub" style="margin-top:12px">Заполнено: '+Object.keys(examAnswers).length+' из 22. Можно возвращаться к заданиям до завершения.</div>';
+}
+function setExamAnswer(i,v){examAnswers[i]=v;renderFullExam()}
+function setExamText(i,v){examAnswers[i]=v}
+function goExamQuestion(i){if(i<0||i>21)return;examIndex=i;renderFullExam()}
+function finishFullExam(){
+ if(!confirm('Завершить вариант? После этого ответы нельзя будет изменить.'))return;
+ let score=0,details='',pending=0;
+ examItems.forEach((q,i)=>{
+  const ans=examAnswers[i]??'';
+  if(q.type==='choice'||q.type==='short'){
+   const ok=q.type==='choice'?ans===q.key:q.a.some(k=>String(ans).trim()===k);
+   if(ok)score+=q.points;
+   details+='<div class="date-row"><span>Задание '+(i+1)+' · '+(ok?'верно':'неверно')+'</span><b>'+(ok?q.points:0)+'/'+q.points+'</b></div><div class="sub">'+q.ex+'</div>';
+  }else{
+   pending+=q.points;
+   details+='<div class="date-row"><span>Задание '+(i+1)+' · требуется проверка</span><b>до '+q.points+' баллов</b></div><div class="note">'+q.rubric+'</div><div class="sub">'+(ans?String(ans).replace(/</g,'&lt;').replace(/>/g,'&gt;'):'Ответ не дан')+'</div>';
+  }
+ });
+ const max=examItems.reduce((s,q)=>s+q.points,0);
+ historyResults.unshift({title:'Пробник · '+examPeriod+' · вариант '+examVariant,score,total:max,date:new Date().toLocaleDateString('ru-RU')});
+ historyResults=historyResults.slice(0,30);try{localStorage.setItem('historyEgeResults',JSON.stringify(historyResults))}catch(e){}
+ view.innerHTML=header('Результат пробника','Вариант завершён')+'<div class="question"><b>'+score+'</b> баллов проверено автоматически из '+max+' первичных.</div>'+
+ '<div class="note">Развёрнутые ответы: ещё до '+pending+' баллов. Они не включены в автоматический результат, поскольку требуют проверки по критериям.</div>'+
+ '<div class="progress"><i style="width:'+(score/max*100)+'%"></i></div><h3>Разбор заданий</h3>'+details+
+ '<button class="btn" onclick="tests()">К выбору периода</button> <button class="btn" onclick="startFullExam('+((examVariant%10)+1)+')">Следующий вариант</button>';
+}
+
 const mockGroups=[['Древняя Русь','Раздробленность'],['Объединение Руси','XVI век'],['Смутное время','XVII век'],['Пётр I','Екатерина II'],['XIX век'],['Начало XX века'],['Революции','Гражданская война'],['СССР','Великая Отечественная война'],['СССР','Россия'],[]];
 function startPractice(topic){let pool=topic==='Все темы'?questions:questions.filter(q=>q[4]===topic);if(!pool.length)pool=questions;beginQuiz(pool,topic,Math.min(10,pool.length))}
 function startMock(i){let pool=mockGroups[i].length?questions.filter(q=>mockGroups[i].some(t=>q[4].includes(t))):questions;beginQuiz(pool,'Тематический вариант',10)}
