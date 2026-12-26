@@ -340,8 +340,10 @@ function setExamText(i,v){examAnswers[i]=v}
 function toggleExamMulti(i,n,on){let a=Array.isArray(examAnswers[i])?examAnswers[i].slice():[];if(on&&!a.includes(String(n)))a.push(String(n));if(!on)a=a.filter(x=>x!==String(n));examAnswers[i]=a;renderFullExam()}
 function goExamQuestion(i){if(i<0||i>21)return;examIndex=i;renderFullExam()}
 
-function finishFullExam(){
- if(!confirm('Завершить вариант и перейти к самопроверке развёрнутых ответов?'))return;
+function updateExamClock(){const el=document.getElementById('examClock');if(!el||!examDeadline)return;const left=Math.max(0,Math.floor((examDeadline-Date.now())/1000));el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left===0){if(examTimerHandle)clearInterval(examTimerHandle);examTimerHandle=null;finishFullExam(true)}}
+function finishFullExam(force){
+ if(examTimerHandle){clearInterval(examTimerHandle);examTimerHandle=null}
+ if(!force&&!confirm('Завершить вариант и перейти к самопроверке развёрнутых ответов?'))return;
  let auto=0,details='';
  examItems.slice(0,12).forEach((q,i)=>{
   const ans=examAnswers[i]??'';let ok=false;
