@@ -376,12 +376,22 @@ const examVariantPools=[
 ];
 function chooseExamPeriod(p){
  examPeriod=p;
- document.getElementById('examVariants').innerHTML='<h3>'+p+'</h3><div class="note">Каждый вариант — полноценная работа из 22 заданий. Количество попыток не ограничено.</div><div class="cards">'+Array.from({length:10},(_,i)=>'<button class="mini" onclick="startFullExam('+(i+1)+')"><strong>Вариант '+(i+1)+'</strong><span>22 задания · максимум 43 первичных балла</span></button>').join('')+'</div>';
+ document.getElementById('examVariants').innerHTML='<h3>'+p+'</h3><div class="note">22 задания · 43 первичных балла · 210 минут. Можно проходить готовые варианты или создавать новые случайные варианты без ограничения количества.</div><div class="cards">'+Array.from({length:10},(_,i)=>'<button class="mini" onclick="startFullExam('+(i+1)+')"><strong>Вариант '+(i+1)+'</strong><span>22 задания · максимум 43 первичных балла</span></button>').join('')+'<button class="mini" onclick="startRandomExam()"><strong>Новый случайный вариант</strong><span>Новая комбинация заданий · попытки не ограничены</span></button></div>';
 }
+function startRandomExam(){startFullExam(Math.max(10,Number(examVariant)||0)+1)}
 function startFullExam(n){
  examVariant=n;examIndex=0;examAnswers={};examStartedAt=Date.now();examDeadline=examStartedAt+210*60*1000;if(examTimerHandle)clearInterval(examTimerHandle);examTimerHandle=setInterval(updateExamClock,1000);
- examItems=examBase.map((q,i)=>({...q,n:i+1}));
- [1,7,8].forEach((num,j)=>{const v=examVariantPools[(n-1+j)%examVariantPools.length],q=examItems[num];q.q=v[0];q.opts=v[1];q.answer=String(v[2]);q.ex=v[3]});
+ examItems=examBase.map((q,i)=>({...q,n:i+1,opts:q.opts?[...q.opts]:undefined,answer:Array.isArray(q.answer)?[...q.answer]:q.answer,rubric:q.rubric?[...q.rubric]:undefined}));
+ // Для каждого нового варианта подбираются новые вопросы из расширяемого банка.
+ const choiceSlots=[1,7,8],used=new Set();
+ const pool=questions.filter(q=>Array.isArray(q)&&Array.isArray(q[1])&&Number.isInteger(q[2]));
+ choiceSlots.forEach((slot)=>{
+  const available=pool.filter(q=>!used.has(q[0]));
+  if(!available.length)return;
+  const item=available[Math.floor(Math.random()*available.length)];used.add(item[0]);
+  const target=examItems[slot];
+  target.q=item[0];target.opts=[...item[1]];target.answer=String(item[2]);target.ex=item[3];target.kind='choice';
+ });
  renderFullExam();
 }
 function renderFullExam(){
