@@ -19,9 +19,10 @@
 <section class="panel hidden" id="content"><button class="back" onclick="goHome()">← На главную</button><div id="view"></div></section><div class="footer">История в деталях · Учебный проект для подготовки к ЕГЭ</div></main>
 <script>
 const view=document.getElementById('view'),content=document.getElementById('content'),home=document.getElementById('home');
-let historyResults=JSON.parse(localStorage.getItem('historyEgeResults')||'[]'),dateIndex=0,quiz=[],qi=0,score=0,locked=false,quizTitle='',selectedMap=0;
+let historyResults=[];try{const saved=localStorage.getItem('historyEgeResults');historyResults=saved?JSON.parse(saved):[];if(!Array.isArray(historyResults))historyResults=[]}catch(e){historyResults=[]}let dateIndex=0,quiz=[],qi=0,score=0,locked=false,quizTitle='',selectedMap=0;
 function goHome(){content.classList.add('hidden');home.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
 function openSection(s){home.classList.add('hidden');content.classList.remove('hidden');window.scrollTo(0,0);({theory,practice,dates,tests,maps,progress}[s])()}
+window.openSection=openSection;window.goHome=goHome;
 function header(t,d){return '<div class="section-head"><div><h2>'+t+'</h2><div class="sub">'+d+'</div></div></div>'}
 const periods=[
 ['Древняя Русь','IX — начало XII века','Формирование государства','Важнейшие сюжеты: призвание варягов и образование государства; объединение Киева и Новгорода; походы первых князей; реформы Ольги и Святослава; принятие христианства Владимиром; расцвет при Ярославе Мудром; усобицы и Любечский съезд.','Олег — традиционная дата объединения Киева и Новгорода 882 г.; княгиня Ольга — налоговая реформа (уроки и погосты); Владимир Святославич — Крещение Руси (988); Ярослав Мудрый — «Русская Правда», Софийские соборы; Владимир Мономах — устав 1113 г.'],
