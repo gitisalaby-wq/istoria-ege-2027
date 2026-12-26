@@ -93,18 +93,31 @@ function dates(){
  '<button class="mini" onclick="startDateQuiz(\'timeline\')"><strong>Хронология</strong><span>Расставляй события в правильном порядке</span></button></div><div id="datePractice"></div>';
 }
 function filterDates(){let q=document.getElementById('dateSearch').value.toLowerCase(),n=0;document.querySelectorAll('#dateList .date-row').forEach(x=>{let ok=x.dataset.search.includes(q);x.classList.toggle('hidden',!ok);if(ok)n++});document.getElementById('dateCount').textContent='Найдено: '+n}
-let dateMode='event',dateDeck=[],dateAsked=0,dateRight=0,dateCurrent=null,dateLocked=false;
+let dateMode='event',dateDeck=[],dateAsked=0,dateRight=0,dateCurrent=null,dateLocked=false,dateTimeline=[];
 function startDateQuiz(mode){
  dateMode=mode;dateDeck=dateData.map((d,i)=>i).sort(()=>Math.random()-.5);dateAsked=0;dateRight=0;renderDateQuiz();
 }
 function renderDateQuiz(){
  const root=document.getElementById('datePractice');if(!root)return;
+ if(dateMode==='timeline'){
+  dateTimeline=dateData.slice().sort(()=>Math.random()-.5).slice(0,4);dateLocked=false;
+  root.innerHTML='<div class="panel"><div class="sub">Хронология · вопрос '+(dateAsked+1)+'</div><div class="question">Расположи события в хронологической последовательности. Введи буквы без пробелов.</div>'+dateTimeline.map((d,i)=>'<div class="date-row"><b>'+String.fromCharCode(65+i)+'.</b><span>'+d[1]+'</span></div>').join('')+'<input id="dateAnswer" class="search" placeholder="Например: БАДВ"><div id="dateFeedback"></div><button class="btn" onclick="checkDateTimeline()">Проверить</button> <button class="btn" onclick="finishDateQuiz()">Завершить тренировку</button></div>';return;
+ }
  if(!dateDeck.length)dateDeck=dateData.map((d,i)=>i).sort(()=>Math.random()-.5);
  const idx=dateDeck.pop();dateCurrent=dateData[idx];dateLocked=false;
  const askYear=dateMode==='event'||(dateMode==='mixed'&&Math.random()<.5);
  const prompt=askYear?dateCurrent[1]:dateCurrent[0],expected=askYear?dateCurrent[0]:dateCurrent[1];
  root.innerHTML='<div class="panel"><div class="sub">Вопрос '+(dateAsked+1)+' · верных ответов: '+dateRight+' · осталось в цикле: '+(dateDeck.length+1)+'</div><div class="question">'+(askYear?'Укажи год события: ':'Какое событие произошло в этом году? ')+prompt+'</div><input id="dateAnswer" class="search" placeholder="'+(askYear?'Например: 1612':'Название события')+'"><div id="dateFeedback"></div><button class="btn" onclick="checkDateAnswer('+JSON.stringify(expected).replace(/"/g,"&quot;")+','+askYear+')">Проверить</button> <button class="btn" onclick="finishDateQuiz()">Завершить тренировку</button></div>';
 }
+function checkDateTimeline(){
+ if(dateLocked)return;dateLocked=true;
+ const getYear=d=>Number(String(d[0]).match(/[0-9]{3,4}/)?.[0]||0);
+ const order=dateTimeline.map((d,i)=>({i,year:getYear(d)})).sort((a,b)=>a.year-b.year).map(x=>String.fromCharCode(65+x.i)).join('');
+ const val=document.getElementById('dateAnswer').value.trim().toUpperCase().replace(/[^А-ЯA-Z]/g,'');
+ const ok=val===order;if(ok)dateRight++;dateAsked++;
+ document.getElementById('dateFeedback').innerHTML='<div class="feedback"><b>'+(ok?'Верно!':'Правильный порядок: '+order)+'</b><br>'+dateTimeline.map(d=>d[0]+' — '+d[1]).join('<br>')+'<br><button class="btn" onclick="renderDateQuiz()">Следующий набор</button></div>';
+}
+
 function checkDateAnswer(expected,askYear){
  if(dateLocked)return;dateLocked=true;
  const val=document.getElementById('dateAnswer').value.trim().toLowerCase();
