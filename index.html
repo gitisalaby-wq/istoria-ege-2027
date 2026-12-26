@@ -382,24 +382,61 @@ const mockGroups=[['Древняя Русь','Раздробленность'],[
 function startPractice(topic){let pool=topic==='Все темы'?questions:questions.filter(q=>q[4]===topic);if(!pool.length)pool=questions;beginQuiz(pool,topic,pool.length)}
 function startMock(i){let pool=mockGroups[i].length?questions.filter(q=>mockGroups[i].some(t=>q[4].includes(t))):questions;beginQuiz(pool,'Тематический вариант',pool.length)}
 function beginQuiz(pool,title,count){quizTitle=title;quiz=pool.slice().sort(()=>Math.random()-.5).slice(0,count);qi=0;score=0;renderQ()}
-function renderQ(){locked=false;let q=quiz[qi],mapImages=['https://commons.wikimedia.org/wiki/Special:FilePath/War1812-2.gif','https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1943-08_to_1944-12.png','https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1945-01_to_1945-05.png'];let visual=quizTitle==='Историческая география'?'<img src="'+mapImages[selectedMap]+'" alt="Историческая карта к заданию" style="width:100%;height:auto;max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:16px;margin:12px 0">':'';view.innerHTML=header('Тренировка',quizTitle)+'<div class="sub">Вопрос '+(qi+1)+' из '+quiz.length+'</div><div class="progress"><i style="width:'+(qi/quiz.length*100)+'%"></i></div>'+visual+'<div class="question">'+q[0]+'</div>'+q[1].map((a,i)=>'<button class="answer" onclick="checkAnswer('+i+')">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'<div id="fb"></div>'}
+function renderQ(){locked=false;let q=quiz[qi],visual=quizTitle==='Историческая география'?'<img src="'+mapCatalog[selectedMap].image+'" alt="Историческая карта к заданию" style="width:100%;height:auto;max-height:520px;object-fit:contain;border:1px solid var(--line);border-radius:16px;margin:12px 0">':'';view.innerHTML=header('Тренировка',quizTitle)+'<div class="sub">Вопрос '+(qi+1)+' из '+quiz.length+'</div><div class="progress"><i style="width:'+(qi/quiz.length*100)+'%"></i></div>'+visual+'<div class="question">'+q[0]+'</div>'+q[1].map((a,i)=>'<button class="answer" onclick="checkAnswer('+i+')">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'<div id="fb"></div>'}
 function checkAnswer(n){if(locked)return;locked=true;let q=quiz[qi];document.querySelectorAll('.answer').forEach((b,i)=>{if(i===q[2])b.classList.add('correct');else if(i===n)b.classList.add('wrong');b.disabled=true});if(n===q[2])score++;document.getElementById('fb').innerHTML='<div class="feedback"><b>'+(n===q[2]?'Верно!':'Пока неверно.')+'</b><br>'+q[3]+'<br><span class="sub">Тема: '+q[4]+'</span><br><br><button class="btn" onclick="nextQ()">'+(qi+1===quiz.length?'Посмотреть результат':'Следующий вопрос')+'</button></div>'}
 function nextQ(){qi++;if(qi>=quiz.length){historyResults.unshift({title:quizTitle,score:score,total:quiz.length,date:new Date().toLocaleDateString('ru-RU'),kind:'practice'});historyResults=historyResults.slice(0,30);try{localStorage.setItem('historyEgeResults',JSON.stringify(historyResults))}catch(e){}view.innerHTML=header('Результат','Тренировка завершена')+'<div class="question">Правильных ответов: <b>'+score+' из '+quiz.length+'</b></div><div class="progress"><i style="width:'+(score/quiz.length*100)+'%"></i></div><div class="note">'+(score===quiz.length?'Отличная работа! Все ответы верны.':score>=quiz.length*.7?'Хороший результат. Разбери ошибки и закрепи материал.':'Повтори теорию по теме и попробуй ещё раз.')+'</div><button class="btn" onclick="startPractice(\'Все темы\')">Ещё тренировка</button> <button class="btn" onclick="goHome()">На главную</button>'}else renderQ()}
-function maps(){view.innerHTML=header('Исторические карты','Сначала изучи реальную карту, затем выполни задание по её содержанию.')+
-'<div class="official"><b>Как работать с картой на ЕГЭ</b><p>Определи эпоху, найди географические ориентиры, проследи направления движения, сопоставь условные обозначения с событиями и только потом отвечай. В КИМ-2027 задания проверяют умение анализировать исторические карты и схемы, а не просто вспоминать даты.</p></div>'+
-'<article class="person"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/War1812-2.gif" alt="Карта похода армии Наполеона в Россию в 1812 году" loading="lazy" style="height:auto;max-height:520px;object-fit:contain"><div><b>Отечественная война 1812 года</b><small>Карта похода армии Наполеона и отступления французских войск. Источник: Wikimedia Commons, карта из «Военной энциклопедии Сытина» (1914).</small><p>Обрати внимание на направления движения французских армий, Смоленск, Москву и пути отступления.</p><button class="btn" onclick="startMap(0)">Задание по карте</button></div></article>'+
-'<article class="person"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1943-08_to_1944-12.png" alt="Карта наступления советских войск на Восточном фронте в 1943–1944 годах" loading="lazy" style="height:auto;max-height:520px;object-fit:contain"><div><b>Великая Отечественная война: 1943–1944 годы</b><small>Карта продвижения советских войск на Восточном фронте. Источник: Wikimedia Commons.</small><p>Проследи изменение линии фронта после коренного перелома и направления наступления Красной армии.</p><button class="btn" onclick="startMap(1)">Задание по карте</button></div></article>'+
-'<article class="person"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1945-01_to_1945-05.png" alt="Карта Восточного фронта с января по май 1945 года" loading="lazy" style="height:auto;max-height:520px;object-fit:contain"><div><b>Завершающий этап Великой Отечественной войны</b><small>Восточный фронт с 1 января по 7 мая 1945 года. Источник: Wikimedia Commons.</small><p>Найди направление главного наступления советских войск и район Берлинской операции.</p><button class="btn" onclick="startMap(2)">Задание по карте</button></div></article>'+
-'<div class="note">Это первые добавленные картографические материалы, а не полный комплект карт ЕГЭ. Дальше нужны отдельные карты по Древней Руси, объединению земель, войнам XVI–XVIII веков, Гражданской войне и другим периодам — с заданиями, привязанными к каждой карте.</div>'}
 
+const mapCatalog=[
+{title:'Древняя Русь и раздробленность',desc:'Карта Руси 1054–1240 годов: княжества, города и направления походов.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Historical_map_of_the_Rus,_1054-1240.gif',source:'Учебный атлас 1910 года; Wikimedia Commons, общественное достояние.'},
+{title:'Русские земли и возвышение Москвы',desc:'Карта Руси 1240–1533 годов: княжества и территориальное объединение.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Historical_map_of_Rus,_1240-1533.gif',source:'Исторический атлас 1910 года; Wikimedia Commons, общественное достояние.'},
+{title:'Взятие Казани',desc:'Карта Казанского ханства и похода русских войск 1552 года.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Kazan_1552.png',source:'Wikimedia Commons.'},
+{title:'Ливонская война',desc:'Карта военных действий и территориальных изменений в Прибалтике в 1558–1583 годах.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Livon-war-post_1583.png',source:'Wikimedia Commons.'},
+{title:'Отечественная война 1812 года',desc:'Карта похода армии Наполеона и движения русских войск.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/War1812-2.gif',source:'Военная энциклопедия Сытина; Wikimedia Commons.'},
+{title:'Тарутинский манёвр',desc:'Карта манёвра русской армии после оставления Москвы.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Manoeuvre_of_Tarutino_-_ru.svg',source:'Wikimedia Commons.'},
+{title:'Великая Отечественная война: 1943–1944',desc:'Карта изменения линии фронта и наступательных операций Красной армии.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1943-08_to_1944-12.png',source:'Wikimedia Commons.'},
+{title:'Завершающий этап войны: 1945',desc:'Карта боевых действий на Восточном фронте в январе–мае 1945 года.',image:'https://commons.wikimedia.org/wiki/Special:FilePath/Eastern_Front_1945-01_to_1945-05.png',source:'Wikimedia Commons.'}
+];
+function maps(){
+ view.innerHTML=header('Исторические карты','Изучай карту, затем выполняй несколько заданий по её содержанию.')+
+ '<div class="official"><b>Как решать задания по карте</b><p>Определи эпоху, найди города и реки, проследи направления движения войск, сопоставь условные обозначения с событиями и датами. В каждом разделе — несколько вопросов по одной карте.</p></div>'+
+ mapCatalog.map((m,i)=>'<article class="person"><img src="'+m.image+'" alt="'+m.title+'" loading="lazy" style="height:auto;max-height:520px;object-fit:contain"><div><b>'+m.title+'</b><small>'+m.desc+' Источник: '+m.source+'</small><button class="btn" onclick="startMap('+i+')">Решить задания по карте</button></div></article>').join('');
+}
 const mapQs=[
-['По карте Отечественной войны 1812 года определите город, к которому отступала русская армия после оставления Москвы.',['Санкт-Петербург','Тарутино','Киев','Казань'],1,'После оставления Москвы русская армия совершила Тарутинский манёвр и расположилась лагерем у Тарутина. На карте важно проследить южное направление движения русских войск.','Карта Отечественной войны 1812 года'],
-['По карте наступления советских войск в 1943–1944 годах определите, какое событие обозначает начало коренного перелома в ходе Великой Отечественной войны.',['Битва за Москву','Сталинградская битва','Берлинская операция','Оборона Брестской крепости'],1,'Сталинградская битва завершилась в феврале 1943 года и стала важнейшим этапом коренного перелома. Карта показывает последующее продвижение советских войск.','Карта Великой Отечественной войны'],
-['По карте Восточного фронта января–мая 1945 года определите столицу Германии, взятие которой стало кульминацией завершающей стратегической операции в Европе.',['Вена','Прага','Берлин','Варшава'],2,'Берлинская стратегическая наступательная операция завершилась взятием Берлина в мае 1945 года.','Карта завершающего этапа войны']
+[
+['Карта охватывает Русь в XI–XIII веках. Какой город был центром Новгородской земли?',['Киев','Новгород','Владимир','Галич'],1,'Новгород был центром одноимённой земли и республики.','Историческая география'],
+['Какое событие произошло в 1237 году и обозначило начало монгольского нашествия на Северо-Восточную Русь?',['Битва на Калке','Вторжение войск Батыя','Ледовое побоище','Невская битва'],1,'В 1237 году войска Батыя вторглись в Северо-Восточную Русь.','Историческая география']
+],
+[
+['Какое княжество стало центром объединения русских земель к концу XV века?',['Тверское','Московское','Рязанское','Полоцкое'],1,'Ведущую роль в объединении русских земель сыграло Московское княжество.','Историческая география'],
+['С каким событием связан 1480 год?',['Куликовская битва','Стояние на Угре','Присоединение Новгорода','Взятие Казани'],1,'Стояние на Угре традиционно считается завершением ордынской зависимости.','Историческая география']
+],
+[
+['Какое государство было присоединено к России после похода 1552 года?',['Астраханское ханство','Казанское ханство','Крымское ханство','Сибирское ханство'],1,'В 1552 году русские войска взяли Казань, присоединив Казанское ханство.','Историческая география'],
+['Какой русский правитель руководил походом на Казань в 1552 году?',['Иван III','Иван IV','Фёдор Иоаннович','Василий III'],1,'Походом руководил царь Иван IV.','Историческая география']
+],
+[
+['Какова была одна из главных целей России в Ливонской войне?',['Получение выхода к Балтийскому морю','Присоединение Крыма','Освобождение Болгарии','Завоевание Сибири'],0,'Иван IV стремился обеспечить России выход к Балтийскому морю и торговые связи.','Историческая география'],
+['Какой мирный договор завершил Ливонскую войну?',['Ништадтский','Ям-Запольский и Плюсское перемирие','Кючук-Кайнарджийский','Андрусовское перемирие'],1,'Боевые действия завершились Ям-Запольским миром с Речью Посполитой и Плюсским перемирием со Швецией.','Историческая география']
+],
+[
+['Какое сражение стало генеральным сражением Отечественной войны 1812 года?',['Аустерлицкое','Бородинское','Полтавское','Куликовское'],1,'Бородинское сражение состоялось 26 августа (7 сентября) 1812 года.','Историческая география'],
+['Какой город был оставлен русской армией после Бородинского сражения?',['Санкт-Петербург','Москва','Киев','Смоленск'],1,'После Бородинского сражения русская армия оставила Москву.','Историческая география']
+],
+[
+['Как назывался манёвр русской армии, позволивший занять позицию у Тарутина после оставления Москвы?',['Тарутинский','Брусиловский','Священный','Багратион'],0,'Тарутинский манёвр позволил русской армии занять выгодную позицию и восстановить силы.','Историческая география'],
+['Какое значение имел Тарутинский манёвр?',['Позволил Наполеону беспрепятственно отступить','Укрепил положение русской армии и затруднил снабжение французов','Привёл к капитуляции России','Завершил войну в 1812 году'],1,'Манёвр укрепил стратегическое положение русской армии и осложнил положение французов.','Историческая география']
+],
+[
+['Какая операция Красной армии летом 1944 года привела к освобождению Белоруссии?',['«Уран»','«Багратион»','«Искра»','«Тайфун»'],1,'Операция «Багратион» проводилась летом 1944 года.','Историческая география'],
+['Какое событие стало важным результатом советского наступления на Правобережной Украине в 1943–1944 годах?',['Освобождение значительной части территории Украины','Взятие Берлина','Оборона Москвы','Начало блокады Ленинграда'],0,'В ходе наступлений 1943–1944 годов Красная армия освободила значительную часть территории Украины.','Историческая география']
+],
+[
+['Какая столица была взята советскими войсками в ходе завершающей стратегической операции в Европе?',['Вена','Берлин','Прага','Будапешт'],1,'Берлинская операция завершилась взятием Берлина в мае 1945 года.','Историческая география'],
+['В каком году завершилась Великая Отечественная война?',['1943','1944','1945','1946'],2,'Победа в Великой Отечественной войне была одержана в мае 1945 года.','Историческая география']
+]
 ];
 
-function startMap(i){selectedMap=i%mapQs.length;let q=mapQs[selectedMap];beginQuiz([q],'Историческая география',1)}
-
+function startMap(i){selectedMap=i;beginQuiz(mapQs[selectedMap],'Историческая география',mapQs[selectedMap].length)}
 function progress(){
  const attempts=historyResults.length,points=historyResults.reduce((n,r)=>n+(Number(r.score)||0),0),mock=historyResults.filter(r=>r.kind==='mock'),practiceRuns=historyResults.filter(r=>r.kind!=='mock');
  const best=historyResults.reduce((m,r)=>Math.max(m,Number(r.score)||0),0);
